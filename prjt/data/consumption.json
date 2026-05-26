@@ -1,0 +1,43 @@
+{
+  "monthly": [
+    {"month": "Jan", "consumption": 450},
+    {"month": "Feb", "consumption": 380},
+    {"month": "Mar", "consumption": 520},
+    {"month": "Apr", "consumption": 480},
+    {"month": "May", "consumption": 600},
+    {"month": "Jun", "consumption": 700},
+    {"month": "Jul", "consumption": 800},
+    {"month": "Aug", "consumption": 750},
+    {"month": "Sep", "consumption": 650},
+    {"month": "Oct", "consumption": 550},
+    {"month": "Nov", "consumption": 500},
+    {"month": "Dec", "consumption": 470}
+  ],
+  "real_time": [
+    {"hour": 0, "consumption": 10},
+    {"hour": 1, "consumption": 8},
+    {"hour": 2, "consumption": 6},
+    {"hour": 3, "consumption": 5},
+    {"hour": 4, "consumption": 7},
+    {"hour": 5, "consumption": 12},
+    {"hour": 6, "consumption": 20},
+    {"hour": 7, "consumption": 25},
+    {"hour": 8, "consumption": 30},
+    {"hour": 9, "consumption": 28},
+    {"hour": 10, "consumption": 35},
+    {"hour": 11, "consumption": 40},
+    {"hour": 12, "consumption": 45},
+    {"hour": 13, "consumption": 50},
+    {"hour": 14, "consumption": 55},
+    {"hour": 15, "consumption": 60},
+    {"hour": 16, "consumption": 58},
+    {"hour": 17, "consumption": 52},
+    {"hour": 18, "consumption": 48},
+    {"hour": 19, "consumption": 42},
+    {"hour": 20, "consumption": 38},
+    {"hour": 21, "consumption": 32},
+    {"hour": 22, "consumption": 25},
+    {"hour": 23, "consumption": 18}
+  ],
+  "iot_devices": []
+}

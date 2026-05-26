@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoEnergy Pro - Dashboard Intelligent</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-gradient sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="#"><i class="fas fa-bolt-lightning"></i> EcoEnergy Pro</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item me-2" id="userNav" style="display:none;">
+                        <span class="text-white small"><i class="fas fa-user-circle me-1"></i><span id="userDisplayName">Utilisateur</span></span>
+                    </li>
+                    <li class="nav-item me-2" id="logoutNav" style="display:none;">
+                        <button class="btn btn-sm btn-outline-light" id="logoutBtn" data-bs-toggle="modal" data-bs-target="#logoutModal"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>
+                    </li>
+                    <li class="nav-item me-2" id="loginNav">
+                        <button class="btn btn-sm btn-outline-light" data-bs-toggle="modal" data-bs-target="#loginModal"><i class="fas fa-sign-in-alt"></i> Connexion</button>
+                    </li>
+                    <li class="nav-item me-2">
+                        <select id="languageSelector" class="form-select form-select-sm bg-dark text-white border-light" style="width: auto;" onchange="changeLanguage(this.value)">
+                            <option value="fr">🇫🇷 FR</option>
+                            <option value="en">🇬🇧 EN</option>
+                            <option value="ar">🇸🇦 AR</option>
+                        </select>
+                    </li>
+                    <li class="nav-item me-2">
+                        <button class="btn btn-sm btn-outline-light" id="darkModeToggle"><i class="fas fa-moon"></i></button>
+                    </li>
+                    <li class="nav-item me-2">
+                        <button class="btn btn-sm btn-outline-light" data-bs-toggle="modal" data-bs-target="#settingsModal"><i class="fas fa-cog"></i></button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="btn btn-sm btn-outline-light" data-bs-toggle="modal" data-bs-target="#helpModal"><i class="fas fa-question-circle"></i></button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-shell d-flex flex-column flex-lg-row">
+        <aside class="dashboard-sidebar bg-dark text-white p-4">
+            <div class="sidebar-brand mb-4">
+                <div class="sidebar-icon mb-2"><i class="fas fa-leaf"></i></div>
+                <h3>EcoEnergy</h3>
+                <p class="text-muted">Suivi intelligent de votre consommation</p>
+            </div>
+            <div class="sidebar-block mb-4">
+                <h6 class="text-uppercase text-secondary">Navigation</h6>
+                <ul class="nav flex-column sidebar-nav">
+                    <li class="nav-item"><a href="#" class="nav-link active"><i class="fas fa-chart-line me-2"></i>Dashboard</a></li>
+                    <li class="nav-item"><a href="#monthlyChart" class="nav-link"><i class="fas fa-chart-bar me-2"></i>Consommation</a></li>
+                    <li class="nav-item"><a href="#trendChart" class="nav-link"><i class="fas fa-chart-area me-2"></i>Tendances</a></li>
+                    <li class="nav-item"><a href="#advice" class="nav-link"><i class="fas fa-lightbulb me-2"></i>Conseils IA</a></li>
+                </ul>
+            </div>
+            <div class="sidebar-block mb-4">
+                <h6 class="text-uppercase text-secondary">Statut</h6>
+                <div class="status-card p-3 rounded-4 mb-3 bg-success bg-opacity-10 text-success">
+                    <i class="fas fa-circle-notch fa-spin me-2"></i> En ligne
+                </div>
+                <div class="status-card p-3 rounded-4 bg-primary bg-opacity-10 text-primary">
+                    <i class="fas fa-bolt me-2"></i> Flux de données actif
+                </div>
+            </div>
+            <div class="sidebar-block mb-4">
+                <h6 class="text-uppercase text-secondary">Paramètres</h6>
+                <div class="card modern-card p-3 bg-secondary bg-opacity-15 border border-white border-opacity-10">
+                    <p class="small text-white-50 mb-2">Mode & objectifs</p>
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="text-white">Mode éco</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-success" id="ecoModeStatus">ON</span>
+                            <button class="btn btn-sm btn-outline-light" id="toggleEcoMode" title="Basculer mode éco">
+                                <i class="fas fa-toggle-on"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="text-white">Objectif</span>
+                        <span class="text-white-50">-12%</span>
+                    </div>
+                    <button class="btn btn-outline-light btn-sm w-100" data-bs-toggle="modal" data-bs-target="#settingsModal">
+                        <i class="fas fa-cog me-2"></i> Configuration détaillée
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="dashboard-main flex-grow-1 p-4">
+            <div class="dashboard-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+                <div>
+                    <h2 class="mb-1" data-i18n="dashboard">Tableau de bord</h2>
+                    <p class="text-muted mb-0" data-i18n="detailed_analysis">Analyse détaillée de votre consommation énergétique et recommandations personnalisées.</p>
+                </div>
+            </div>
+
+            <section class="row g-4 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card modern-card p-3">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="badge bg-primary p-2"><i class="fas fa-plug"></i></span>
+                            <span class="text-muted small" data-i18n="total_consumption">Total consommation</span>
+                        </div>
+                        <h3 id="totalConsumption" class="mb-1">5,480</h3>
+                        <p class="text-muted small mb-0" data-i18n="this_month">ce mois-ci</p>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card modern-card p-3">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="badge bg-danger p-2"><i class="fas fa-cloud"></i></span>
+                            <span class="text-muted small" data-i18n="co2_impact">Impact CO2</span>
+                        </div>
+                        <h3 id="co2Value" class="mb-1">2,192</h3>
+                        <p class="text-muted small mb-0" data-i18n="estimated_co2">kg CO2 estimés</p>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card modern-card p-3">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="badge bg-success p-2"><i class="fas fa-trophy"></i></span>
+                            <span class="text-muted small" data-i18n="points">Points collectés</span>
+                        </div>
+                        <h3 id="pointsValue" class="mb-1">0</h3>
+                        <p class="text-muted small mb-0" data-i18n="highest_earners">Plus vous baissez, plus vous montez</p>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card modern-card p-3">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="badge bg-warning p-2"><i class="fas fa-leaf"></i></span>
+                            <span class="text-muted small" data-i18n="savings">Potentiel d'économie</span>
+                        </div>
+                        <h3 id="savingsPercent" class="mb-1">0%</h3>
+                        <p class="text-muted small mb-0" data-i18n="savings">Potentiel d'économie estimé</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="row g-4 mb-4">
+                <div class="col-xl-8">
+                    <div class="card modern-card h-100">
+                        <div class="card-header bg-gradient-primary text-white d-flex justify-content-between align-items-center">
+                            <div><i class="fas fa-chart-bar me-2"></i><span data-i18n="monthly_consumption">Consommation Mensuelle</span></div>
+                            <div class="d-flex align-items-center gap-2">
+                                <button class="btn btn-sm btn-light" id="refreshMonthly"><i class="fas fa-sync"></i></button>
+                                <span class="badge bg-light text-dark" data-i18n="monthly_analysis">Analyse</span>
+                            </div>
+                        </div>
+                        <div class="card-body pt-4">
+                            <canvas id="monthlyChart" height="220"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4">
+                    <div class="card modern-card h-100">
+                        <div class="card-header bg-gradient-success text-white d-flex justify-content-between align-items-center">
+                            <div><i class="fas fa-trophy me-2"></i><span data-i18n="gamification">Gamification</span></div>
+                        </div>
+                        <div class="card-body">
+                            <div id="points" class="mb-3 fs-6 fw-semibold">Points: Chargement...</div>
+                            <div id="badges" class="badges-container mb-3"></div>
+                            <div class="progress mb-3" style="height: 18px; border-radius: 12px;">
+                                <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                            </div>
+                            <p class="text-muted small" data-i18n="your_progress">Votre progression vers le prochain badge</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="card modern-card h-100">
+                        <div class="card-header bg-gradient-info text-white d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-chart-line me-2"></i><span data-i18n="real_time">Consommation Temps Réel</span>
+                                <span id="liveIndicator" class="live-indicator ms-2" title="Données en direct" data-i18n-title="living_indicator">
+                                    <span class="live-dot"></span>
+                                    <span class="live-text">En direct</span>
+                                </span>
+                            </div>
+                            <button class="btn btn-sm btn-light" id="refreshRealTime"><i class="fas fa-sync"></i></button>
+                        </div>
+                        <div class="card-body pt-4">
+                            <canvas id="realTimeChart" height="220"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card modern-card h-100">
+                        <div class="card-header bg-gradient-warning text-dark d-flex justify-content-between align-items-center">
+                            <div><i class="fas fa-lightbulb me-2"></i><span data-i18n="ai_advice">Conseil IA</span></div>
+                            <button class="btn btn-sm btn-dark" id="refreshAdvice"><i class="fas fa-refresh"></i></button>
+                        </div>
+                        <div class="card-body">
+                            <div class="advice-box mb-3">
+                                <div id="adviceText" class="advice-text">Chargement des recommandations...</div>
+                            </div>
+                            <div class="text-muted small">Touchez le bouton de rafraîchissement pour une nouvelle recommandation instantanée.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="card modern-card h-100">
+                        <div class="card-header bg-gradient-secondary text-white">
+                            <div><i class="fas fa-chart-area me-2"></i><span data-i18n="trends">Tendances</span></div>
+                        </div>
+                        <div class="card-body pt-4">
+                            <canvas id="trendChart" height="220"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card modern-card h-100">
+                        <div class="card-header bg-gradient-danger text-white">
+                            <div><i class="fas fa-cloud me-2"></i><span data-i18n="environmental_impact">Impact Environnemental</span></div>
+                        </div>
+                        <div class="card-body">
+                            <div class="environmental-card">
+                                <div class="env-stat">
+                                    <div class="env-label">Émissions CO2</div>
+                                    <div id="co2Impact" class="env-value">2,192 kg</div>
+                                    <small class="text-muted">Équivalent: <span id="co2Equivalent">217 km voiture</span></small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modern-modal">
+                <div class="modal-header bg-gradient-primary">
+                    <h5 class="modal-title"><i class="fas fa-sign-in-alt"></i> <span data-i18n="login">Connexion Utilisateur</span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="loginEmail" class="form-label fw-bold">📧 <span data-i18n="email">Email</span></label>
+                            <input type="email" class="form-control" id="loginEmail" placeholder="nom@email.com" data-i18n-placeholder="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="loginPassword" class="form-label fw-bold">🔐 <span data-i18n="password">Mot de passe</span></label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="loginPassword" placeholder="Entrez votre mot de passe" required>
+                                <button class="btn btn-outline-secondary" type="button" id="togglePasswordBtn">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="d-flex flex-column gap-2 mt-4">
+                        <a href="#" id="forgotPasswordLink" class="text-decoration-none text-primary small text-center">
+                            <i class="fas fa-question-circle me-1"></i><span data-i18n="forgot_password">Mot de passe oublié ?</span>
+                        </a>
+                        <a href="#" id="registerLink" class="text-decoration-none text-primary small text-center">
+                            <span data-i18n="not_account">Pas encore de compte?</span> <strong data-i18n="register">S'inscrire</strong>
+                        </a>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-i18n="cancel">Annuler</button>
+                    <button type="button" class="btn btn-primary" id="loginSubmitBtn">✓ <span data-i18n="login">Se connecter</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="registerModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modern-modal">
+                <div class="modal-header bg-gradient-success">
+                    <h5 class="modal-title"><i class="fas fa-user-plus"></i> Créer un compte</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="registerForm">
+                        <div class="mb-3">
+                            <label for="registerName" class="form-label fw-bold">👤 Nom</label>
+                            <input type="text" class="form-control" id="registerName" placeholder="Ex: Ahmed" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="registerEmail" class="form-label fw-bold">📧 Email</label>
+                            <input type="email" class="form-control" id="registerEmail" placeholder="nom@email.com" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="registerPassword" class="form-label fw-bold">🔐 Mot de passe</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="registerPassword" placeholder="Créez un mot de passe" required>
+                                <button class="btn btn-outline-secondary" type="button" id="toggleRegisterPasswordBtn">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="registerPasswordConfirm" class="form-label fw-bold">✓ Confirmer mot de passe</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="registerPasswordConfirm" placeholder="Confirmez votre mot de passe" required>
+                                <button class="btn btn-outline-secondary" type="button" id="toggleRegisterPasswordConfirmBtn">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    <p class="text-muted small text-center mt-3">
+                        Vous avez déjà un compte ? <a href="#" id="backToLoginLink" class="text-primary text-decoration-none">Se connecter</a>
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-success" id="registerSubmitBtn">✓ S'inscrire</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="forgotPasswordModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modern-modal">
+                <div class="modal-header bg-gradient-warning">
+                    <h5 class="modal-title"><i class="fas fa-key"></i> Réinitialiser le mot de passe</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="forgotPasswordStep1" style="display: block;">
+                        <p class="text-muted mb-3">Entrez votre email pour recevoir un code de réinitialisation.</p>
+                        <form id="forgotPasswordForm">
+                            <div class="mb-3">
+                                <label for="forgotEmail" class="form-label fw-bold">📧 Email</label>
+                                <input type="email" class="form-control" id="forgotEmail" placeholder="nom@email.com" required>
+                            </div>
+                        </form>
+                    </div>
+                    <div id="forgotPasswordStep2" style="display: none;">
+                        <p class="text-muted mb-3">Un code de réinitialisation a été généré. Vérifiez votre email ou regardez la console.</p>
+                        <form id="resetPasswordForm">
+                            <div class="mb-3">
+                                <label for="resetCode" class="form-label fw-bold">Code de réinitialisation</label>
+                                <input type="text" class="form-control" id="resetCode" placeholder="RESET-xxxxx" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="newPassword" class="form-label fw-bold">🔐 Nouveau mot de passe</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="newPassword" placeholder="6+ caractères" required>
+                                    <button class="btn btn-outline-secondary" type="button" id="toggleNewPasswordBtn">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="confirmNewPassword" class="form-label fw-bold">✓ Confirmer le mot de passe</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="confirmNewPassword" placeholder="Confirmez le mot de passe" required>
+                                    <button class="btn btn-outline-secondary" type="button" id="toggleConfirmPasswordBtn">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" onclick="resetForgotPasswordModal()">Annuler</button>
+                    <button type="button" class="btn btn-warning" id="forgotPasswordNextBtn" onclick="handleForgotPasswordRequest()">Suivant</button>
+                    <button type="button" class="btn btn-warning" id="resetPasswordSubmitBtn" style="display: none;" onclick="handleResetPassword()">Réinitialiser</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="logoutModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modern-modal">
+                <div class="modal-header bg-gradient-danger">
+                    <h5 class="modal-title"><i class="fas fa-sign-out-alt"></i> Confirmer la déconnexion</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Êtes-vous sûr de vouloir vous déconnecter?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-danger" onclick="document.getElementById('logoutBtn').click(); bootstrap.Modal.getInstance(document.getElementById('logoutModal')).hide();">Déconnecter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="settingsModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modern-modal">
+                <div class="modal-header bg-gradient-primary">
+                    <h5 class="modal-title"><i class="fas fa-sliders-h"></i> Paramètres Utilisateur</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="settingsForm">
+                        <div class="mb-3">
+                            <label for="location" class="form-label fw-bold">📍 Localisation</label>
+                            <input type="text" class="form-control" id="location" placeholder="Ex: Paris, France">
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="houseType" class="form-label fw-bold">🏠 Type de Habitation</label>
+                                <select class="form-select" id="houseType">
+                                    <option value="appartement">Appartement</option>
+                                    <option value="maison">Maison</option>
+                                    <option value="villa">Villa</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="season" class="form-label fw-bold">🌦 Saison</label>
+                                <select class="form-select" id="season">
+                                    <option value="printemps">Printemps</option>
+                                    <option value="ete">Été</option>
+                                    <option value="automne">Automne</option>
+                                    <option value="hiver">Hiver</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-3 mt-3">
+                            <div class="col-md-6">
+                                <label for="houseSize" class="form-label fw-bold">📐 Taille (m²)</label>
+                                <input type="number" class="form-control" id="houseSize" placeholder="Ex: 100">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="targetBudget" class="form-label fw-bold">🎯 Budget cible (kWh)</label>
+                                <input type="number" class="form-control" id="targetBudget" placeholder="Ex: 450">
+                            </div>
+                        </div>
+                        <div class="row g-3 mt-3">
+                            <div class="col-md-6">
+                                <label for="alertThreshold" class="form-label fw-bold">⚠️ Alerte seuil (kWh)</label>
+                                <input type="number" class="form-control" id="alertThreshold" placeholder="Ex: 60">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold d-block">🔔 Notifications</label>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="enableNotifications" checked>
+                                    <label class="form-check-label text-muted" for="enableNotifications">Activer</label>
+                                </div>
+                                <div class="form-check form-switch mt-2">
+                                    <input class="form-check-input" type="checkbox" id="ecoMode" checked>
+                                    <label class="form-check-label text-muted" for="ecoMode">Mode éco</label>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                    <button type="button" class="btn btn-primary" id="saveSettingsModal">💾 Sauvegarder</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="helpModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modern-modal">
+                <div class="modal-header bg-gradient-info">
+                    <h5 class="modal-title"><i class="fas fa-info-circle"></i> Aide & Guide</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <h6>🎯 Mode d'emploi rapide</h6>
+                    <ol class="ps-3">
+                        <li><strong>Accès à l'application :</strong> Ouvrez votre navigateur et allez sur l'adresse fournie par votre administrateur.</li>
+                        <li><strong>Actualiser l'analyse :</strong> Cliquez sur le bouton <strong>↻</strong> du graphique mensuel pour recalculer les données.</li>
+                        <li><strong>Conseil IA :</strong> Utilisez le bouton de rafraîchissement pour obtenir une nouvelle recommandation personnalisée.</li>
+                        <li><strong>Mode sombre :</strong> Activez le bouton lune/soleil dans le menu en haut pour changer le thème.</li>
+                        <li><strong>Paramètres utilisateur :</strong> Ouvrez le panneau et sauvegardez vos préférences pour voir le statut se mettre à jour.</li>
+                    </ol>
+                    <h6 class="mt-3">🔧 En cas de problème</h6>
+                    <p class="small text-muted">Si un bouton ne répond pas, vérifiez votre connexion internet et rafraîchissez la page. Les données sont chargées dynamiquement depuis le serveur.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">J'ai compris</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-4 mt-4">
+        <div class="container">
+            <p class="mb-0">⚡ EcoEnergy Pro 2026 | Powered by IA & IoT</p>
+            <small class="text-muted">Protégeons notre planète ensemble</small>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

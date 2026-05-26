@@ -1,0 +1,129 @@
+# 🚀 IoT QUICK REFERENCE
+
+## Start Your IoT Application
+
+### Terminal 1: Flask Server
+```bash
+cd c:\Users\Asus\Desktop\prjt
+python app.py
+```
+📍 Server: http://127.0.0.1:5000
+
+### Terminal 2: IoT Simulator
+```bash
+cd c:\Users\Asus\Desktop\prjt
+python iot_simulator.py
+```
+📡 Simulates 5 ESP32 devices
+
+### Terminal 3: Test Endpoints
+```bash
+cd c:\Users\Asus\Desktop\prjt
+python test_iot.py
+```
+✅ Validates all endpoints
+
+---
+
+## 📡 Quick API Tests
+
+### Send IoT Data
+```bash
+curl -X POST http://127.0.0.1:5000/api/iot-data \
+  -H "Content-Type: application/json" \
+  -d '{"device_id":"ESP32_001","device_name":"Room","consumption_value":35.2}'
+```
+
+### List IoT Devices
+```bash
+curl http://127.0.0.1:5000/api/iot-devices
+```
+
+### Clear IoT Data
+```bash
+curl -X POST http://127.0.0.1:5000/api/iot-data/clear
+```
+
+---
+
+## 📝 Payload Format
+
+```json
+{
+    "device_id": "ESP32_001",
+    "device_name": "Living Room Sensor",
+    "consumption_value": 45.5,
+    "timestamp": "2026-04-25T14:30:00"
+}
+```
+
+**Required:** device_id, device_name, consumption_value  
+**Optional:** timestamp (auto-generated)
+
+---
+
+## ✅ Response Status
+
+- ✅ 201 - Data received successfully
+- ❌ 400 - Missing or invalid data
+- ❌ 500 - Server error
+
+---
+
+## 📊 Data Location
+
+```
+data/consumption.json
+└── iot_devices: []  // Last 100 entries
+```
+
+---
+
+## 🧪 Files
+
+| File | Purpose |
+|------|---------|
+| app.py | Flask server + IoT routes |
+| iot_simulator.py | Simulate ESP32 devices |
+| test_iot.py | Test all endpoints |
+| IOT_DOCUMENTATION.md | Full API docs |
+| IOT_SETUP_GUIDE.md | Setup instructions |
+
+---
+
+## 🎯 Dashboard Updates
+
+Your dashboard automatically shows:
+- ✓ Real-time consumption by hour
+- ✓ IoT device list
+- ✓ Latest readings
+- ✓ Historical data
+
+---
+
+## 💡 Python Example
+
+```python
+import requests
+
+data = {
+    "device_id": "ESP32_KITCHEN",
+    "device_name": "Kitchen Sensor",
+    "consumption_value": 42.5
+}
+
+r = requests.post("http://127.0.0.1:5000/api/iot-data", json=data)
+print(r.json())
+```
+
+---
+
+## 🔧 Customize Simulator
+
+**devices**: Edit `IOT_DEVICES` list in iot_simulator.py  
+**interval**: Change `time.sleep(5)` to desired seconds  
+**patterns**: Modify consumption calculations  
+
+---
+
+**Everything is ready! Start with Terminal 1 → 2 → 3** 🚀

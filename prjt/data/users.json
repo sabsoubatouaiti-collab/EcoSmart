@@ -1,0 +1,22 @@
+[
+  {
+    "id": 1,
+    "name": "sabrin",
+    "email": "toiaitisabrin@gmail.com",
+    "registration_date": "2026-04-25T21:08:04.850496",
+    "settings": {
+      "language": "fr"
+    },
+    "password_hash": "scrypt:32768:8:1$Oop3tZhRLetSL4Fd$63f22030847414561970022189530ae6c52672aa7c289d2edd5dd120039a1dee5306fefb8a9ee7705a62ee2a815a6cd87e5988425a13128a77b8e2ec929fd825"
+  },
+  {
+    "id": 2,
+    "name": "Test User",
+    "email": "test@example.com",
+    "password_hash": "scrypt:32768:8:1$fhuraAWY6XZGLdeo$339026a1a79a62ca388d3b31ba28f993ca282984dff9e67d84c16e0f4170c4f3b834a09ca241cf04e21b0e103e55d528d069906d3af90b07b8fe20467c503b81",
+    "registration_date": "2026-04-25T23:50:27.825466",
+    "settings": {
+      "language": "fr"
+    }
+  }
+]
